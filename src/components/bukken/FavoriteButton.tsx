@@ -30,7 +30,7 @@ export default function FavoriteButton({ property, onToggle }: Props) {
   return (
     <button
       onClick={toggle}
-      className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+      className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors print:hidden ${
         saved
           ? "bg-yellow-100 text-yellow-700 hover:bg-yellow-200"
           : "bg-gray-100 text-gray-600 hover:bg-gray-200"

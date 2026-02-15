@@ -42,7 +42,7 @@ export default function PhotoGallery({ images, propertyName }: Props) {
 
   return (
     <div className="bg-white rounded-lg shadow p-6">
-      <h3 className="text-lg font-bold mb-4">物件写真</h3>
+      <h3 className="text-lg font-bold mb-4 print:hidden">物件写真</h3>
 
       {/* メイン画像 */}
       <div className="relative aspect-[4/3] bg-gray-100 rounded-lg overflow-hidden mb-3">
@@ -57,19 +57,19 @@ export default function PhotoGallery({ images, propertyName }: Props) {
           <>
             <button
               onClick={goPrev}
-              className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white w-9 h-9 rounded-full flex items-center justify-center hover:bg-black/70 transition-colors"
+              className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white w-9 h-9 rounded-full flex items-center justify-center hover:bg-black/70 transition-colors print:hidden"
               aria-label="前の写真"
             >
               &#8249;
             </button>
             <button
               onClick={goNext}
-              className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white w-9 h-9 rounded-full flex items-center justify-center hover:bg-black/70 transition-colors"
+              className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white w-9 h-9 rounded-full flex items-center justify-center hover:bg-black/70 transition-colors print:hidden"
               aria-label="次の写真"
             >
               &#8250;
             </button>
-            <div className="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded">
+            <div className="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded print:hidden">
               {selectedIndex + 1} / {validImages.length}
             </div>
           </>
@@ -78,7 +78,7 @@ export default function PhotoGallery({ images, propertyName }: Props) {
 
       {/* サムネイル一覧 */}
       {validImages.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-2">
+        <div className="flex gap-2 overflow-x-auto pb-2 print:hidden">
           {visibleIndices.map((origIdx, visIdx) => (
             <button
               key={origIdx}

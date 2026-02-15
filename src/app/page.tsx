@@ -51,6 +51,7 @@ export default function Home() {
   const [elevationProfiles, setElevationProfiles] = useState<StationElevationProfile[]>([]);
   const [showFavorites, setShowFavorites] = useState(false);
   const [showCompare, setShowCompare] = useState(false);
+  const [showElevation, setShowElevation] = useState(true);
   const [favKey, setFavKey] = useState(0); // FavoriteListの再レンダリング用
 
   const analyzeUrl = useCallback(async (targetUrl: string) => {
@@ -261,14 +262,14 @@ export default function Home() {
       <main className="max-w-4xl mx-auto px-4 py-8">
         {/* 比較ビュー */}
         {showCompare && (
-          <div className="mb-8">
+          <div className="mb-8 print:hidden">
             <CompareView onClose={() => setShowCompare(false)} />
           </div>
         )}
 
         {/* お気に入り一覧 */}
         {showFavorites && (
-          <div className="mb-8">
+          <div className="mb-8 print:hidden">
             <FavoriteList
               key={favKey}
               onSelect={(selectedUrl) => {
@@ -319,64 +320,92 @@ export default function Home() {
         {/* 結果表示 */}
         {property && step === "done" && (
           <div className="space-y-6">
-            <div className="flex justify-end">
+            <div className="flex justify-end items-center gap-2">
+              <FavoriteButton
+                property={property}
+                onToggle={() => setFavKey((k) => k + 1)}
+              />
+              <button
+                onClick={() => window.print()}
+                className="text-sm text-gray-500 hover:text-gray-700 px-3 py-1 rounded border border-gray-300 print:hidden"
+                title="PDF化"
+              >
+                PDF化
+              </button>
               <button
                 onClick={() => { setProperty(null); setCosts(null); setStep("idle"); setUrl(""); }}
-                className="text-gray-400 hover:text-gray-600 text-xl px-2"
+                className="text-gray-400 hover:text-gray-600 text-xl px-2 print:hidden"
                 title="閉じる"
               >
                 ✕
               </button>
             </div>
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex-1">
+            {/* 印刷用ヘッダー */}
+            <div className="hidden print:block border-b border-gray-300 pb-3 mb-4">
+              <h1 className="text-xl font-bold">賃貸物件分析レポート</h1>
+              <p className="text-xs text-gray-500 mt-1">
+                出力日: {new Date().toLocaleDateString("ja-JP")} ｜ URL: {property.url}
+              </p>
+            </div>
+            <div className="print:flex print:gap-3">
+              <div className="print:flex-1">
                 <PropertySummary property={property} />
               </div>
+              {property.images && property.images.length > 0 && (
+                <div className="mt-6 print:mt-0 print:w-52 print:shrink-0">
+                  <PhotoGallery images={property.images} propertyName={property.name} />
+                </div>
+              )}
             </div>
-            <div className="flex justify-end">
-              <FavoriteButton
-                property={property}
-                onToggle={() => setFavKey((k) => k + 1)}
-              />
-            </div>
-
-            {property.images && property.images.length > 0 && (
-              <PhotoGallery images={property.images} propertyName={property.name} />
-            )}
 
             {costs && <CostBreakdown costs={costs} />}
 
-            {property.stations.length > 0 && (
-              <StationInfo
-                stations={property.stations}
-                stationElevations={stationElevations.length > 0 ? stationElevations : undefined}
-              />
-            )}
+            <div className="print:hidden">
+              {property.stations.length > 0 && (
+                <TransitSearch stations={property.stations} />
+              )}
+            </div>
 
-            {property.stations.length > 0 && (
-              <TransitSearch stations={property.stations} />
-            )}
-
-            {hasGeoData && propertyElevation && stationElevationData.length > 0 && (
-              <>
-                {elevationProfiles.length > 0 && (
-                  <ElevationChart profiles={elevationProfiles} />
-                )}
-                <PropertyMap
-                  property={propertyElevation}
-                  stations={stationElevationData}
-                  parkingLots={parkingLots}
+            <div className="print:hidden">
+              {property.stations.length > 0 && (
+                <StationInfo
+                  stations={property.stations}
+                  stationElevations={stationElevations.length > 0 ? stationElevations : undefined}
                 />
-              </>
-            )}
+              )}
 
-            {parkingLots.length > 0 && (
-              <ParkingList parkingLots={parkingLots} />
-            )}
+              {hasGeoData && propertyElevation && stationElevationData.length > 0 && (
+                <>
+                  {elevationProfiles.length > 0 && (
+                    <div>
+                      <button
+                        onClick={() => setShowElevation((v) => !v)}
+                        className="text-sm text-gray-500 hover:text-gray-700 mb-2 flex items-center gap-1"
+                      >
+                        <span className="text-xs">{showElevation ? "▼" : "▶"}</span>
+                        標高グラフ {showElevation ? "を閉じる" : "を表示"}
+                      </button>
+                      {showElevation && <ElevationChart profiles={elevationProfiles} />}
+                    </div>
+                  )}
+                  <PropertyMap
+                    property={propertyElevation}
+                    stations={stationElevationData}
+                    parkingLots={parkingLots}
+                  />
+                </>
+              )}
+            </div>
+
+            <div className="print:hidden">
+              {parkingLots.length > 0 && (
+                <ParkingList parkingLots={parkingLots} />
+              )}
+            </div>
 
             <PropertyMemo propertyUrl={property.url} />
 
-            <div className="text-center pt-4 pb-8">
+            <div className="text-center pt-4 pb-8 print:hidden">
               <a
                 href={property.url}
                 target="_blank"

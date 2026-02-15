@@ -35,7 +35,7 @@ export default function PropertyMemo({ propertyUrl }: Props) {
         rows={4}
         className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-y"
       />
-      <div className="flex items-center justify-between mt-2">
+      <div className="flex items-center justify-between mt-2 print:hidden">
         <span className={`text-xs transition-opacity ${saved ? "text-green-600 opacity-100" : "opacity-0"}`}>
           保存しました
         </span>

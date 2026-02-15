@@ -32,7 +32,7 @@ export default function TransitSearch({ stations }: Props) {
         最寄り駅から目的地までの経路・時間・乗り換えを検索
       </p>
 
-      <form onSubmit={handleSearch} className="mb-4">
+      <form onSubmit={handleSearch} className="mb-4 print:hidden">
         <div className="flex gap-3">
           <input
             type="text"

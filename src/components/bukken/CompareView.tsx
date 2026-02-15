@@ -18,6 +18,15 @@ function formatYen(amount: number): string {
   return `${amount.toLocaleString()}円`;
 }
 
+function parseParkingCost(parking: string): number {
+  if (!parking || parking.includes("無料") || parking === "-") return 0;
+  const manMatch = parking.match(/([\d.]+)\s*万円/);
+  if (manMatch) return Math.round(parseFloat(manMatch[1]) * 10000);
+  const yenMatch = parking.match(/([\d,]+)\s*円/);
+  if (yenMatch) return parseInt(yenMatch[1].replace(/,/g, ""), 10) || 0;
+  return 0;
+}
+
 function formatAge(age: string): string {
   const match = age.match(/(\d{4})年(\d{1,2})月?/);
   if (match) {
@@ -69,16 +78,23 @@ export default function CompareView({ onClose }: Props) {
 
   // ハイライト用: 各項目の最良値を計算
   const rents = selectedProperties.map((p) => p.rent).filter((r) => r > 0);
+  const monthlyTotals = selectedProperties
+    .map((p) => p.rent + p.managementFee + parseParkingCost(p.parking || ""))
+    .filter((t) => t > 0);
   const areas = selectedProperties.map((p) => p.area).filter((a) => a > 0);
   const unitPrices = selectedProperties
     .map((p) => (p.area > 0 ? Math.round(p.rent / p.area) : 0))
     .filter((u) => u > 0);
-  const initialCosts = selectedProperties.map((p) => calculateInitialCosts(p).suumoTotal);
+  const initialCostBreakdowns = selectedProperties.map((p) => calculateInitialCosts(p));
+  const initialCosts = initialCostBreakdowns.map((c) => c.suumoTotal);
+  const grandTotals = initialCostBreakdowns.map((c) => c.grandTotal);
 
   const minRent = rents.length > 0 ? Math.min(...rents) : 0;
+  const minMonthlyTotal = monthlyTotals.length > 0 ? Math.min(...monthlyTotals) : 0;
   const maxArea = areas.length > 0 ? Math.max(...areas) : 0;
   const minUnitPrice = unitPrices.length > 0 ? Math.min(...unitPrices) : 0;
   const minInitialCost = initialCosts.length > 0 ? Math.min(...initialCosts) : 0;
+  const minGrandTotal = grandTotals.length > 0 ? Math.min(...grandTotals) : 0;
 
   const highlight = (isMin: boolean) =>
     isMin ? "text-green-700 font-bold bg-green-50 rounded px-1" : "";
@@ -153,11 +169,28 @@ export default function CompareView({ onClose }: Props) {
       })),
     },
     {
-      label: "管理費",
+      label: "管理費・共益費",
       values: selectedProperties.map((p) => ({
         text: p.managementFee > 0 ? formatYen(p.managementFee) : "なし",
         isHighlight: false,
       })),
+    },
+    {
+      label: "敷地内駐車場",
+      values: selectedProperties.map((p) => ({
+        text: p.parking || "なし",
+        isHighlight: false,
+      })),
+    },
+    {
+      label: "月額合計",
+      values: selectedProperties.map((p) => {
+        const total = p.rent + p.managementFee + parseParkingCost(p.parking || "");
+        return {
+          text: formatYen(total),
+          isHighlight: total === minMonthlyTotal && monthlyTotals.length > 1,
+        };
+      }),
     },
     {
       label: "敷金",
@@ -239,6 +272,13 @@ export default function CompareView({ onClose }: Props) {
       values: selectedProperties.map((p, i) => ({
         text: formatYen(initialCosts[i]),
         isHighlight: initialCosts[i] === minInitialCost && initialCosts.length > 1,
+      })),
+    },
+    {
+      label: "初期費用合計\n(参考含む)",
+      values: selectedProperties.map((p, i) => ({
+        text: formatYen(grandTotals[i]),
+        isHighlight: grandTotals[i] === minGrandTotal && grandTotals.length > 1,
       })),
     },
   ];

@@ -179,7 +179,7 @@ export default function PropertySummary({ property }: { property: PropertyData }
 
       {/* ── 設備・特徴 ── */}
       {property.features.length > 0 && (
-        <div>
+        <div className="print:hidden">
           <h3 className="text-sm font-bold text-gray-500 mb-3 border-b border-gray-200 pb-1">
             設備・特徴
           </h3>
@@ -198,7 +198,7 @@ export default function PropertySummary({ property }: { property: PropertyData }
 
       {/* ── 周辺情報 ── */}
       {property.nearbyFacilities && property.nearbyFacilities.length > 0 && (
-        <div>
+        <div className="print:hidden">
           <h3 className="text-sm font-bold text-gray-500 mb-3 border-b border-gray-200 pb-1">
             周辺情報
           </h3>

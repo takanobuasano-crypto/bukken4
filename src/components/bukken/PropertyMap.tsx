@@ -125,7 +125,17 @@ export default function PropertyMap({ property, stations, parkingLots = [] }: Pr
   return (
     <div className="bg-white rounded-lg shadow p-6">
       <h3 className="text-lg font-bold mb-2">地図 &amp; 浸水リスク</h3>
-      <div className="flex flex-wrap gap-2 mb-3">
+      {/* 印刷用: 地図の代わりに位置情報をテキストで表示 */}
+      <div className="hidden print:block text-sm text-gray-700 space-y-1 mb-2">
+        <p>📍 {property.label}: 標高 {property.elevation.toFixed(1)}m（緯度 {property.lat.toFixed(6)}, 経度 {property.lng.toFixed(6)}）</p>
+        {stations.map((st, i) => (
+          <p key={i}>🚉 {st.label}: 標高 {st.elevation.toFixed(1)}m</p>
+        ))}
+        {parkingLots.length > 0 && (
+          <p>🅿 周辺駐車場: {parkingLots.length}件</p>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-2 mb-3 print:hidden">
         {HAZARD_LAYERS.map((layer) => (
           <button
             key={layer.id}
@@ -140,7 +150,7 @@ export default function PropertyMap({ property, stations, parkingLots = [] }: Pr
           </button>
         ))}
       </div>
-      <div className="h-96 rounded overflow-hidden">
+      <div className="h-96 rounded overflow-hidden print:hidden">
         <MapContainer
           center={center}
           bounds={bounds}
